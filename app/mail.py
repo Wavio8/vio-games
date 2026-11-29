@@ -37,6 +37,14 @@ def send_code(settings: Settings, recipient: str, code: str) -> None:
             response.raise_for_status()
             if response.json() != {"ok": True}:
                 raise MailDeliveryError("Unexpected mail relay response")
+        except httpx.ConnectError as error:
+        raise MailDeliveryError(f"ConnectError: {error}") from None
+
+    except httpx.HTTPStatusError as error:
+        raise MailDeliveryError(
+            f"HTTPStatusError: {error.response.status_code}"
+        ) from None
+
     except (OSError, smtplib.SMTPException, httpx.HTTPError, json.JSONDecodeError) as error:
         raise MailDeliveryError(type(error).__name__) from None
 
