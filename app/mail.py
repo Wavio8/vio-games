@@ -1,3 +1,4 @@
+
 import json
 import smtplib
 import ssl
@@ -37,8 +38,11 @@ def send_code(settings: Settings, recipient: str, code: str) -> None:
             response.raise_for_status()
             if response.json() != {"ok": True}:
                 raise MailDeliveryError("Unexpected mail relay response")
-        except httpx.ConnectError as error:
-        raise MailDeliveryError(f"ConnectError: {error}") from None
+
+    except httpx.ConnectError as error:
+        raise MailDeliveryError(
+            f"ConnectError: {error}"
+        ) from None
 
     except httpx.HTTPStatusError as error:
         raise MailDeliveryError(
@@ -50,11 +54,16 @@ def send_code(settings: Settings, recipient: str, code: str) -> None:
 
 
 def send_smtp(settings: Settings, message: EmailMessage) -> None:
-    options = {"host": settings.smtp_host, "port": settings.smtp_port, "timeout": settings.mail_timeout_seconds}
+    options = {
+        "host": settings.smtp_host,
+        "port": settings.smtp_port,
+        "timeout": settings.mail_timeout_seconds,
+    }
     context = ssl.create_default_context()
     connection = (
         smtplib.SMTP_SSL(**options, context=context)
-        if settings.smtp_tls == "ssl" else smtplib.SMTP(**options)
+        if settings.smtp_tls == "ssl"
+        else smtplib.SMTP(**options)
     )
     with connection:
         if settings.smtp_tls == "starttls":
