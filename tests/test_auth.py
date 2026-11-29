@@ -75,7 +75,6 @@ def test_mail_rate_quotas(client, flow, email, monkeypatch, scope, override):
 def test_simultaneous_verification(flow, email, client):
     code = flow.request()
 
-    # The running app owns the pool. Clients in worker threads issue requests without starting a second lifespan.
     def isolated_verify(_):
         isolated = TestClient(app, base_url=str(client.base_url), headers={"Origin": client.headers["origin"]})
         try:

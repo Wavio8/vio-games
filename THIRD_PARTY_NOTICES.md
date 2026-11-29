@@ -15,4 +15,4 @@
 - Шрифты — Noto Serif и Source Sans 3, лицензии приложены к исходному проекту. [Noto Serif](https://notofonts.github.io/#noto-serif) · [Source Sans 3](https://github.com/adobe-fonts/source-sans)
 - Музыка Kevin MacLeod и Scott Buckley лицензирована по CC BY 4.0. Звуки из Freesound в приложенном списке отмечены как CC0. Полный список треков, авторов и изменений сохранён в [Credits.md](games/hogwarts/StreamingAssets/NovelAudio/Credits.md).
 
-Иллюстрация входа и скриншоты для каталога предоставлены автором проекта. Перед отправкой исходных Unity-проектов добавьте сведения о любых дополнительных ассетах и уточните условия публикации файлов оригинальных пакетов. [Unity Asset Store Terms](https://unity.com/legal/as-terms) · [Fab EULA](https://www.fab.com/eula)
+Иллюстрация входа и скриншоты каталога предоставлены автором проекта.

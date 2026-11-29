@@ -20,7 +20,9 @@
   };
 
   const errorPanel = document.getElementById("game-error");
-  document.getElementById("retry-game").addEventListener("click", async () => {
+  const retry = document.querySelector("[data-game-retry], #retry-game");
+  const errorMessage = document.querySelector("[data-game-error-message], #game-error p");
+  retry?.addEventListener("click", async () => {
     try {
       const {ensureSession} = await import("/ui/session.js");
       if (await ensureSession()) {
@@ -29,11 +31,13 @@
       }
       window.top.location.href = "/?next=" + encodeURIComponent(location.pathname.replace("/games/", "/play/").split("/").slice(0, 3).join("/"));
     } catch {
-      errorPanel.querySelector("p").textContent = "Проверьте подключение и попробуйте ещё раз.";
+      if (errorMessage) errorMessage.textContent = "Проверьте подключение и попробуйте ещё раз.";
     }
   });
-  window.showGameError = (error) => {
-    console.error(error);
-    errorPanel.hidden = false;
-  };
+  if (errorPanel) {
+    window.showGameError = (error) => {
+      console.error(error);
+      errorPanel.hidden = false;
+    };
+  }
 })();

@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="/ui/game-error.css">
   <title>Ворота Хогвартса</title>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #10131e; color: #f1e5cd; }
@@ -14,40 +13,107 @@
         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
     #unity-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 18px system-ui, sans-serif; }
+    #loading {
+      --loading-art: none; --loading-ink: #10131e; --loading-panel: #121723f6;
+      --loading-accent: #eec283; --loading-track: #534333; --loading-width: 448px;
+      position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+      box-sizing: border-box; padding: 1rem 1rem clamp(1.25rem, 8vh, 6rem);
+      background: linear-gradient(180deg, transparent 35%, #0b0f18d9 100%), var(--loading-art) center 44% / cover, var(--loading-ink);
+    }
     #loading[hidden] { display: none; }
+    .loading-panel {
+      position: relative; width: min(100%, var(--loading-width)); box-sizing: border-box;
+      padding: clamp(.8rem, 2.6vh, 1.45rem) clamp(1rem, 4vw, 2rem);
+      border: 1px solid #91704b; background: var(--loading-panel);
+      box-shadow: 0 .8rem 2.8rem #07081266; color: #f1e5cd;
+    }
+    .loading-panel::before, .loading-panel::after {
+      content: ''; position: absolute; top: .35rem; width: .3rem; height: .3rem;
+      background: var(--loading-accent); transform: rotate(45deg);
+    }
+    .loading-panel::before { left: .35rem; }
+    .loading-panel::after { right: .35rem; }
+    .loading-panel h1 { margin: 0 0 .5rem; font: normal clamp(1.65rem, 5vmin, 2.8rem) Georgia, serif; color: var(--loading-accent); }
+    .loading-status { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .42rem; font: .9rem system-ui, sans-serif; }
+    #load-percent { color: var(--loading-accent); font-variant-numeric: tabular-nums; }
+    #load-progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: .34rem; border: 0; background: var(--loading-track); color: var(--loading-accent); }
+    #load-progress::-webkit-progress-bar { background: var(--loading-track); }
+    #load-progress::-webkit-progress-value { background: linear-gradient(90deg, #a9713f, var(--loading-accent)); }
+    #load-progress::-moz-progress-bar { background: linear-gradient(90deg, #a9713f, var(--loading-accent)); }
+    #retry { margin-top: .7rem; border: 1px solid #91704b; padding: .4rem .8rem; background: #27212a; color: #f1e5cd; font: inherit; cursor: pointer; }
   </style>
 </head>
 <body>
   <main id="game">
-    <canvas id="unity-canvas" aria-label="Ворота Хогвартса"></canvas>
-    <div id="loading" role="status">Загрузка игры…</div>
+    <canvas id="unity-canvas" tabindex="0" aria-label="Ворота Хогвартса"></canvas>
+    <section id="loading" aria-labelledby="load-title">
+      <div class="loading-panel">
+        <h1 id="load-title">Ворота Хогвартса</h1>
+        <p class="loading-status"><span id="load-status" role="status" data-game-error-message>Загрузка игры</span><span id="load-percent" aria-hidden="true">0%</span></p>
+        <progress id="load-progress" max="100" value="0" aria-label="Загрузка игры"></progress>
+        <button id="retry" type="button" data-game-retry hidden>Повторить</button>
+      </div>
+    </section>
   </main>
-  <section id="game-error" class="game-error" hidden role="alert">
-    <p>Не удалось загрузить игру.</p>
-    <button id="retry-game" type="button">Повторить загрузку</button>
-  </section>
   <script src="/ui/game-bridge.js"></script>
   <script>
     const canvas = document.getElementById('unity-canvas');
     const loading = document.getElementById('loading');
+    const status = document.getElementById('load-status');
+    const percent = document.getElementById('load-percent');
+    const progressBar = document.getElementById('load-progress');
+    const retry = document.getElementById('retry');
+    const design = {"artwork":"loading-art.webp","title":"Ворота Хогвартса","loadingText":"Загрузка игры","errorText":"Не удалось загрузить игру.","retryText":"Повторить","showPercent":true,"background":"#10131EFF","panel":"#121723F6","accent":"#EEC283FF","track":"#534333FF","panelWidth":448};
+    if (design.artwork) loading.style.setProperty('--loading-art', `url("${design.artwork}")`);
+    if (design.title) document.getElementById('load-title').textContent = design.title;
+    if (design.loadingText) {
+      status.textContent = design.loadingText;
+      progressBar.setAttribute('aria-label', design.loadingText);
+    }
+    if (design.retryText) retry.textContent = design.retryText;
+    percent.hidden = design.showPercent === false;
+    for (const [field, property] of Object.entries({background: 'ink', panel: 'panel', accent: 'accent', track: 'track'})) {
+      if (design[field]) loading.style.setProperty('--loading-' + property, design[field]);
+    }
+    if (design.panelWidth) loading.style.setProperty('--loading-width', design.panelWidth + 'px');
     const loader = document.createElement('script');
     const mobile = matchMedia('(pointer: coarse)').matches;
+    let unity;
     const config = {
-      dataUrl: 'Build/Web.data.unityweb',
-      frameworkUrl: 'Build/Web.framework.js.unityweb',
-      codeUrl: 'Build/Web.wasm.unityweb',
+      dataUrl: 'Build/Web-v2.data.unityweb',
+      frameworkUrl: 'Build/Web-v2.framework.js.unityweb',
+      codeUrl: 'Build/Web-v2.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "Novel",
       productVersion: "1.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2)
     };
-    loader.src = 'Build/Web.loader.js';
-    loader.onerror = () => showGameError("Не удалось загрузить файлы новеллы.");
-    loader.onload = () => createUnityInstance(canvas, config, progress => {
-      loading.textContent = 'Загрузка игры… ' + Math.round(progress * 100) + '%';
-    }).then(() => { loading.hidden = true; }).catch(showGameError);
+    loader.src = 'Build/Web-v2.loader.js';
+    function failed(error) {
+      console.error(error);
+      status.textContent = design.errorText || 'Не удалось загрузить игру.';
+      percent.hidden = progressBar.hidden = true;
+      retry.hidden = false;
+    }
+    function updateProgress(value) {
+      const next = Math.max(progressBar.value, Math.min(100, Math.round(value * 100)));
+      if (next !== progressBar.value) {
+        progressBar.value = next;
+        percent.textContent = next + '%';
+      }
+    }
+    function saveProgress() {
+      if (unity) unity.SendMessage('Novel Opening', 'SaveProgressForExit');
+    }
+    window.addEventListener('pagehide', saveProgress);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
+    loader.onerror = failed;
+    loader.onload = () => createUnityInstance(canvas, config, updateProgress).then(instance => {
+      unity = instance;
+      updateProgress(1);
+      requestAnimationFrame(() => requestAnimationFrame(() => { loading.hidden = true; }));
+    }).catch(failed);
     document.body.appendChild(loader);
   </script>
 </body>

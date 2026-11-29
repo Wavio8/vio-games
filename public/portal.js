@@ -1,4 +1,5 @@
 import {api, authLock, ensureSession, refreshMargin} from "./session.js";
+import {setupGameFullscreen} from "./game-fullscreen.js";
 
 const $ = (id) => document.getElementById(id);
 const player = document.body.dataset.page === "player";
@@ -21,7 +22,7 @@ function signInAgain() {
   leaving = true;
   clearTimeout(refreshTimer);
   if (player) {
-    $("game-frame").remove();
+    $("game-stage").remove();
     location.replace("/?next=" + encodeURIComponent(location.pathname));
   } else {
     location.reload();
@@ -87,8 +88,9 @@ async function showGames(session) {
     document.title = game.title + " · Vio Games";
     const frame = $("game-frame");
     frame.title = game.title;
+    setupGameFullscreen($("game-stage"), frame, $("expand-game"), $("collapse-game"));
+    $("game-stage").hidden = false;
     frame.src = game.frame_url;
-    frame.hidden = false;
     $("restart-game").hidden = false;
     $("restart-game").addEventListener("click", async () => {
       try {

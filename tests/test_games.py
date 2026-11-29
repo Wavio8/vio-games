@@ -7,7 +7,7 @@ from app.main import app
 
 ASSETS = {
     "snowzippy": "Build/SnowZippy.wasm.unityweb",
-    "hogwarts": "Build/Web.wasm.unityweb",
+    "hogwarts": "Build/Web-v2.wasm.unityweb",
 }
 
 
@@ -42,7 +42,7 @@ def test_unity_content_headers(client, flow, slug):
     assert response.headers["content-type"] == "application/octet-stream"
     assert "content-encoding" not in response.headers
     assert response.headers["cache-control"] == "private, no-store"
-    loader = "SnowZippy.loader.js" if slug == "snowzippy" else "Web.loader.js"
+    loader = "SnowZippy.loader.js" if slug == "snowzippy" else "Web-v2.loader.js"
     assert client.head(f"/games/{slug}/Build/{loader}").headers["content-type"] == "application/javascript"
 
 

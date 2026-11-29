@@ -369,18 +369,55 @@ button:disabled { opacity: 0.65; cursor: default; }
 .player-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; margin-bottom: 1.4rem; }
 .player-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
 .back-icon { width: 0.45rem; height: 0.45rem; border-left: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+.fullscreen-icon { width: 1.2rem; height: 1.2rem; flex: none; }
+#expand-game { min-width: 2.75rem; }
 
-#game-frame {
-  display: block;
+.game-stage {
+  position: relative;
+  display: flex;
   width: 100%;
-  min-height: 17rem;
-  max-height: max(17rem, calc(100dvh - 13.5rem));
-  aspect-ratio: 1.57;
+  max-height: max(11rem, calc(100dvh - 13.5rem));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   border: 1px solid #292435;
   border-radius: clamp(1rem, 2.4vw, 2rem);
   background: #171521;
   box-shadow: 0 1rem 2.7rem #37324f1c;
 }
+
+#game-frame { flex: 1 1 auto; width: 100%; min-width: 0; border: 0; }
+.game-expanded { overflow: hidden; }
+.game-stage.is-expanded { position: fixed; z-index: 10; inset: 0; }
+.game-stage:is(.is-expanded, :fullscreen) {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.collapse-game {
+  position: absolute;
+  top: max(0.65rem, env(safe-area-inset-top));
+  left: max(0.65rem, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #151325de;
+  color: #fff;
+  cursor: pointer;
+}
+
+.collapse-game:hover { background: #151325; }
+.collapse-game:focus-visible { outline-color: white; }
 
 @media (max-width: 53rem) {
   .login-layout { flex-direction: column; width: min(calc(100% - 2rem), 36rem); min-height: 0; }
@@ -404,6 +441,24 @@ button:disabled { opacity: 0.65; cursor: default; }
   .account .developer-link, .account button { min-height: 2.4rem; padding-inline: 0.6rem; font-size: 0.8rem; }
   #account-email { order: 1; max-width: 100%; }
   .text-button { font-size: 0.87rem; }
+  .player-actions { gap: 0.45rem; }
+  .player-actions .secondary { min-height: 2.75rem; padding-inline: 0.7rem; font-size: 0.875rem; }
+}
+
+@media (max-width: 29rem) {
+  .expand-label { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 36rem) {
+  [data-page="player"] .topbar {
+    min-height: 0;
+    padding-block: 0.45rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  }
+  .player { padding-block: 0.65rem 1rem; }
+  .player h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  .player-heading { gap: 0.5rem 1rem; margin-bottom: 0.65rem; }
+  .game-stage { max-height: max(9rem, calc(100dvh - 7.25rem)); }
 }
 
 @media (max-height: 43rem) and (min-width: 53.01rem) {

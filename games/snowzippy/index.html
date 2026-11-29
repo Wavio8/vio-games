@@ -121,7 +121,7 @@
           .then(instance => {
             game = instance;
             loading.hidden = true;
-            fullscreen.hidden = !document.fullscreenEnabled;
+            fullscreen.hidden = window.top !== window || !document.fullscreenEnabled;
             fullscreen.addEventListener("click", () => game.SetFullscreen(1));
             syncOrientation();
           })
