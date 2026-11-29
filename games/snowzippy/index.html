@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="/ui/game-error.css">
+  <link rel="icon" type="image/webp" href="snowzippy-logo.webp">
+  <title>SnowZippy</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #171d53; color: #effaff; }
+    body { box-sizing: border-box; margin: 0; height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    main { position: relative; isolation: isolate;
+      width: min(calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right)), 240dvh);
+      height: min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 75dvw); }
+    canvas { display: block; width: 100%; height: 100%; background: #142f4d; outline: none; touch-action: none; }
+    #loading { position: absolute; inset: 0; background: #383275 url("snowzippy-world.webp") center / cover; }
+    #loading[hidden] { display: none; }
+    #loading img { position: absolute; left: 2.5%; top: 7%; width: 27.1%; }
+    #meter { position: absolute; bottom: 7%; left: 50%; width: 33%; transform: translateX(-50%);
+      font-size: clamp(.55rem, 1.3vw, 1.4rem); font-weight: 750; text-shadow: 0 2px 3px #132641; }
+    #meter output { float: right; }
+    progress { display: block; width: 100%; margin-top: .25rem; height: clamp(.5rem, 1.4vw, 1.25rem);
+      overflow: hidden; border: 3px solid #dffaff; border-radius: 30px; background: #296892; }
+    progress::-webkit-progress-bar { background: #296892; }
+    progress::-webkit-progress-value { background: #b4fc57; border-radius: 30px; transition: width .12s linear; }
+    progress::-moz-progress-bar { background: #b4fc57; border-radius: 30px; }
+    #notice { position: absolute; bottom: 1rem; left: 1rem; right: 4.5rem; }
+    #notice:not(:empty) { background: #102840; padding: .7rem; border-radius: .5rem; }
+    button { position: absolute; left: .7rem; bottom: .7rem; color: #effaff; background: #183955;
+      border: 1px solid #95c8e3; border-radius: .45rem; padding: .4rem .65rem; cursor: pointer; }
+    #rotate { position: fixed; z-index: 10; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+        max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      box-sizing: border-box; gap: 1.2rem; background: radial-gradient(ellipse at 50% 26%, #4d62ba, #242450 77%);
+      text-align: center; touch-action: none; color: #f8fbff; }
+    #rotate[hidden] { display: none; }
+    #rotate img { width: min(70vw, 20rem); }
+    #rotate strong { font-size: clamp(1.25rem, 5.8vw, 2.15rem); }
+    #rotate span { color: #dce9ff; }
+    #rotate i { box-sizing: border-box; width: 2.6rem; height: 4.3rem; border: .24rem solid #8ff2ff;
+      border-radius: .55rem; box-shadow: 0 0 .85rem #65d6ff8c; transform: rotate(-28deg); }
+    .needs-rotation main { visibility: hidden; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="1280" height="720" tabindex="0" aria-label="SnowZippy"></canvas>
+    <div id="loading" role="status">
+      <img src="snowzippy-logo.webp" alt="SnowZippy">
+      <div id="meter">Загрузка игры <output>0%</output><progress max="1" value="0" aria-label="Загрузка игры"></progress></div>
+    </div>
+    <div id="notice" role="alert"></div>
+    <button id="fullscreen" hidden type="button" aria-label="На весь экран">На весь экран</button>
+  </main>
+  <section id="rotate" role="dialog" aria-modal="true" aria-label="Ориентация экрана" hidden>
+    <img src="snowzippy-logo.webp" alt="SnowZippy">
+    <i aria-hidden="true"></i>
+    <strong>Поверните телефон</strong>
+    <span>Игра продолжится в горизонтальном положении.</span>
+  </section>
+  <section id="game-error" class="game-error" hidden role="alert">
+    <p>Не удалось загрузить игру.</p>
+    <button id="retry-game" type="button">Повторить загрузку</button>
+  </section>
+  <script src="/ui/game-bridge.js"></script>
+  <script>
+    const canvas = document.querySelector("#game");
+    const loading = document.querySelector("#loading");
+    const progress = document.querySelector("progress");
+    const percentage = document.querySelector("#meter output");
+    const fullscreen = document.querySelector("#fullscreen");
+    const rotation = document.querySelector("#rotate");
+    const stage = document.querySelector("main");
+    const touchPointer = matchMedia("(pointer: coarse)");
+    let game = null;
+    let started = false;
+    let lastSent = null;
+    const showNotice = (message, type) => {
+      if (type !== "error") return;
+      document.querySelector("#notice").textContent = message;
+    };
+
+    const build = "Build/";
+    const config = {
+      dataUrl: build + "SnowZippy.data.unityweb",
+      frameworkUrl: build + "SnowZippy.framework.js.unityweb",
+      codeUrl: build + "SnowZippy.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "SnowZippy",
+      productVersion: "1.0",
+      autoSyncPersistentDataPath: true,
+      showBanner: showNotice
+    };
+
+    function syncOrientation() {
+      const mobile = touchPointer.matches || navigator.userAgentData?.mobile === true;
+      const blocked = mobile && window.top.matchMedia("(orientation: portrait)").matches;
+      rotation.hidden = !blocked;
+      stage.inert = blocked;
+      document.documentElement.classList.toggle("needs-rotation", blocked);
+      if (game && lastSent !== blocked) {
+        game.SendMessage("SnowZippy Orientation", "SetWebOrientation", blocked ? "portrait" : "landscape");
+        lastSent = blocked;
+        if (!blocked) canvas.focus({ preventScroll: true });
+      }
+      if (!blocked && !started) startGame();
+    }
+
+    function startGame() {
+      started = true;
+      const loader = document.createElement("script");
+      loader.src = build + "SnowZippy.loader.js";
+      loader.onerror = () => showGameError("Не удалось загрузить файлы SnowZippy.");
+      loader.onload = () => {
+        createUnityInstance(canvas, config, value => {
+          progress.value = value * .72;
+          percentage.textContent = Math.floor(progress.value * 100) + "%";
+        })
+          .then(instance => {
+            game = instance;
+            loading.hidden = true;
+            fullscreen.hidden = !document.fullscreenEnabled;
+            fullscreen.addEventListener("click", () => game.SetFullscreen(1));
+            syncOrientation();
+          })
+          .catch(showGameError);
+      };
+      document.body.appendChild(loader);
+    }
+
+    addEventListener("resize", syncOrientation);
+    addEventListener("orientationchange", () => requestAnimationFrame(syncOrientation));
+    touchPointer.addEventListener("change", syncOrientation);
+    addEventListener("keydown", event => {
+      if (rotation.hidden) return;
+      event.stopImmediatePropagation();
+    }, true);
+    syncOrientation();
+  </script>
+</body>
+</html>

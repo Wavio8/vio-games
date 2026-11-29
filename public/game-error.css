@@ -1,0 +1,27 @@
+.game-error:not([hidden]) {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: #171521;
+  color: #faf9fc;
+  text-align: center;
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+
+.game-error p { margin: 0; }
+.game-error button {
+  position: static;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: #faf9fc;
+  color: #171521;
+  font: 650 1rem system-ui, sans-serif;
+  cursor: pointer;
+}

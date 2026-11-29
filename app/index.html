@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Vio Games</title>
+  <link rel="stylesheet" href="/ui/portal.css">
+  <script type="module" src="/ui/portal.js"></script>
+</head>
+<body data-page="portal">
+  <main id="login" class="login-layout">
+    <div class="auth-panel">
+      <span class="brand">Vio Games</span>
+      <p id="loading" class="loading" role="status">Проверяем сессию…</p>
+      <section id="auth" class="auth-content" aria-labelledby="auth-title" hidden>
+        <h1 id="auth-title">
+          <span id="welcome-title">Добро<br>пожаловать!</span>
+          <span id="code-title" hidden>Введите код</span>
+        </h1>
+        <p id="auth-help">Войдите в Vio Games, чтобы продолжить</p>
+        <form id="email-form" class="auth-form">
+          <label class="email-field">
+            <span class="mail-icon" aria-hidden="true"></span>
+            <span class="sr-only">Электронная почта</span>
+            <input id="email" name="email" type="email" autocomplete="email"
+                   placeholder="Электронная почта" maxlength="254" required>
+          </label>
+          <button class="primary" type="submit">Получить код</button>
+        </form>
+        <form id="code-form" class="auth-form code-form" hidden>
+          <label for="code" class="sr-only">Шестизначный код</label>
+          <div class="otp">
+            <div class="otp-slots" aria-hidden="true">
+              <span class="otp-slot"></span><span class="otp-slot"></span><span class="otp-slot"></span>
+              <span class="otp-slot"></span><span class="otp-slot"></span><span class="otp-slot"></span>
+            </div>
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}"
+                   autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+                   aria-describedby="auth-help auth-status" required>
+          </div>
+          <button class="primary" type="submit">Войти</button>
+          <div class="form-actions">
+            <button id="resend" class="text-button" type="button">Отправить снова</button>
+            <button id="edit-email" class="text-button" type="button">Изменить email</button>
+          </div>
+        </form>
+        <p id="auth-status" class="status" role="status"></p>
+      </section>
+      <noscript>Для входа и запуска игр включите JavaScript.</noscript>
+    </div>
+    <div class="auth-art">
+      <img src="/ui/art/vio-games.webp" alt="" width="1083" height="856" fetchpriority="high">
+      <a class="developer-link" href="https://web.telegram.org/k/#@VioWaivi" target="_blank" rel="noopener noreferrer">
+        <span class="code-icon" aria-hidden="true">&lt;/&gt;</span> Разработчик
+      </a>
+    </div>
+  </main>
+  <div id="workspace" class="workspace" hidden>
+    <header class="topbar">
+      <a class="brand" href="/">Vio Games</a>
+      <div class="account" hidden>
+        <a class="developer-link" href="https://web.telegram.org/k/#@VioWaivi" target="_blank" rel="noopener noreferrer">
+          <span class="code-icon" aria-hidden="true">&lt;/&gt;</span> Разработчик
+        </a>
+        <span id="account-email"></span>
+        <button id="logout" class="secondary" type="button">Выйти</button>
+      </div>
+    </header>
+    <main class="catalog" aria-labelledby="catalog-title">
+      <h1 id="catalog-title">Игры</h1>
+      <div id="game-list" class="game-list"></div>
+      <p id="page-status" class="status" role="status"></p>
+      <template id="game-card-template">
+        <article class="game-card">
+          <img class="game-cover" alt="" decoding="async">
+          <div class="game-details">
+            <div>
+              <h2></h2>
+              <p hidden></p>
+            </div>
+            <a class="primary" hidden>Играть</a>
+          </div>
+        </article>
+      </template>
+    </main>
+  </div>
+</body>
+</html>

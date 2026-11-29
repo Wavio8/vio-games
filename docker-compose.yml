@@ -1,0 +1,68 @@
+name: unity-web-portal
+services:
+  web:
+    build:
+      context: .
+      target: production
+    env_file: .env
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://arcade:arcade_dev@db:5432/arcade
+      MAIL_BACKEND: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_TLS: none
+      SMTP_USERNAME: ""
+      SMTP_PASSWORD: ""
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: arcade
+      POSTGRES_USER: arcade
+      POSTGRES_PASSWORD: arcade_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d arcade"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      target: testing
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://arcade:arcade_test@test-db:5432/arcade_test
+      APP_SECRET: local-example-only-generate-a-different-production-secret
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    profiles: ["test"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: arcade_test
+      POSTGRES_USER: arcade
+      POSTGRES_PASSWORD: arcade_test
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d arcade_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres_data:

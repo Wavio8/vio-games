@@ -1,0 +1,5 @@
+*.gz binary
+*.br binary
+*.wasm binary
+*.data binary
+*.unityweb binary

@@ -1,0 +1,3 @@
+name: unity-web-portal
+include:
+  - ${VIO_PORTAL_COMPOSE:-../vio-games/docker-compose.yml}
