@@ -80,16 +80,16 @@
     const mobile = matchMedia('(pointer: coarse)').matches;
     let unity;
     const config = {
-      dataUrl: 'Build/Web-v2.data.unityweb',
-      frameworkUrl: 'Build/Web-v2.framework.js.unityweb',
-      codeUrl: 'Build/Web-v2.wasm.unityweb',
+      dataUrl: 'Build/Web-fast.data.unityweb',
+      frameworkUrl: 'Build/Web-fast.framework.js.unityweb',
+      codeUrl: 'Build/Web-fast.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "Novel",
       productVersion: "1.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2)
     };
-    loader.src = 'Build/Web-v2.loader.js';
+    loader.src = 'Build/Web-fast.loader.js';
     function failed(error) {
       console.error(error);
       status.textContent = design.errorText || 'Не удалось загрузить игру.';

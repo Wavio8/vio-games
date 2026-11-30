@@ -21,12 +21,8 @@ function signInAgain() {
   if (leaving) return;
   leaving = true;
   clearTimeout(refreshTimer);
-  if (player) {
-    $("game-stage").remove();
-    location.replace("/?next=" + encodeURIComponent(location.pathname));
-  } else {
-    location.reload();
-  }
+  $("game-stage")?.remove();
+  location.replace("/");
 }
 
 async function renewSession() {
@@ -100,11 +96,6 @@ async function showGames(session) {
         showConnectionError();
       }
     });
-    return;
-  }
-  const next = new URLSearchParams(location.search).get("next");
-  if (games.some(({play_url, available}) => available && next === play_url)) {
-    location.replace(next);
     return;
   }
   $("game-list").replaceChildren(...games.map(gameCard));

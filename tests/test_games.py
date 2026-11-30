@@ -7,13 +7,15 @@ from app.main import app
 
 ASSETS = {
     "snowzippy": "Build/SnowZippy.wasm.unityweb",
-    "hogwarts": "Build/Web-v2.wasm.unityweb",
+    "hogwarts": "Build/Web-fast.wasm.unityweb",
 }
 
 
 @pytest.mark.parametrize("slug", ASSETS)
 def test_games_and_assets_require_login(client, slug):
-    assert client.get(f"/play/{slug}", follow_redirects=False).headers["location"] == f"/?next=/play/{slug}"
+    redirect = client.get(f"/play/{slug}", follow_redirects=False)
+    assert redirect.status_code == 303
+    assert redirect.headers["location"] == "/"
     for path in (f"/games/{slug}/", f"/games/{slug}/{ASSETS[slug]}", "/api/games"):
         assert client.get(path).status_code == 401
     assert client.head(f"/games/{slug}/{ASSETS[slug]}").status_code == 401
@@ -42,7 +44,7 @@ def test_unity_content_headers(client, flow, slug):
     assert response.headers["content-type"] == "application/octet-stream"
     assert "content-encoding" not in response.headers
     assert response.headers["cache-control"] == "private, no-store"
-    loader = "SnowZippy.loader.js" if slug == "snowzippy" else "Web-v2.loader.js"
+    loader = "SnowZippy.loader.js" if slug == "snowzippy" else "Web-fast.loader.js"
     assert client.head(f"/games/{slug}/Build/{loader}").headers["content-type"] == "application/javascript"
 
 

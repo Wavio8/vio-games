@@ -29,7 +29,7 @@
         location.reload();
         return;
       }
-      window.top.location.href = "/?next=" + encodeURIComponent(location.pathname.replace("/games/", "/play/").split("/").slice(0, 3).join("/"));
+      window.top.location.replace("/");
     } catch {
       if (errorMessage) errorMessage.textContent = "Проверьте подключение и попробуйте ещё раз.";
     }

@@ -62,7 +62,7 @@ def player(request: Request, game_id: str):
     if game_id not in CATALOG:
         raise HTTPException(404, "Игра не найдена.")
     if not access_user(request):
-        return RedirectResponse(f"/?next=/play/{game_id}", status_code=303)
+        return RedirectResponse("/", status_code=303)
     game_file(game_id, "index.html")
     return FileResponse(ROOT / "app" / "player.html", media_type="text/html")
 

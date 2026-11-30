@@ -36,7 +36,9 @@ def test_login_games_retry_and_logout():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("dialog", lambda dialog: (errors.append(dialog.message), dialog.dismiss()))
-        page.goto(LIVE_URL)
+        page.goto(f"{LIVE_URL}/play/hogwarts")
+        expect(page).to_have_url(f"{LIVE_URL}/")
+        page.goto(f"{LIVE_URL}/?next=/play/hogwarts")
         expect(page.locator(".auth-art .developer-link")).to_have_attribute("href", "https://t.me/VioWaivi")
         email = f"playwright-{uuid4().hex[:9]}@example.com"
         page.get_by_role("textbox", name="Электронная почта").fill(email)
@@ -49,10 +51,12 @@ def test_login_games_retry_and_logout():
         page.get_by_role("textbox", name="Шестизначный код").fill(code)
         page.get_by_role("button", name="Войти", exact=True).click()
         expect(page.get_by_role("heading", name="Игры")).to_be_visible()
+        expect(page.get_by_role("link", name="Играть", exact=True)).to_have_count(2)
+        expect(page.locator("#game-frame")).to_have_count(0)
 
         for slug, title, canvas, loader, retry_label in (
             ("snowzippy", "SnowZippy", "#game", "SnowZippy", "Повторить загрузку"),
-            ("hogwarts", "Ворота Хогвартса", "#unity-canvas", "Web-v2", "Повторить"),
+            ("hogwarts", "Ворота Хогвартса", "#unity-canvas", "Web-fast", "Повторить"),
         ):
             page.route(f"**/Build/{loader}.loader.js", lambda route: route.abort(), times=1)
             card = page.locator(".game-card").filter(has=page.get_by_role("heading", name=title))
@@ -93,6 +97,6 @@ def test_login_games_retry_and_logout():
             expect(page.get_by_role("heading", name="Игры")).to_be_visible()
         page.get_by_role("button", name="Выйти").click()
         expect(page.get_by_role("button", name="Получить код")).to_be_visible()
-        assert page.request.head(f"{LIVE_URL}/games/hogwarts/Build/Web-v2.wasm.unityweb").status == 401
+        assert page.request.head(f"{LIVE_URL}/games/hogwarts/Build/Web-fast.wasm.unityweb").status == 401
         assert not errors, errors
         browser.close()
